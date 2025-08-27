@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tier List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #333;
+            color: black;
+        }
+        .tier-list {
+            display: grid;
+            gap: 0px;
+            margin: 20px;
+            grid-template-rows: repeat(5, auto); /* 5-row layout */
+        }
+        .tier-row {
+            display: flex;
+            align-items: center;
+        }
+        .tier-row .label {
+            width: 100px;
+            height: 100px;
+            text-align: center;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            margin-right: 10px;
+        }
+        .tier-row .dropzone {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px;
+            background-color: #444;
+            border: 2px dashed #666;
+            min-height: 100px;
+            width: 100%;
+            max-width: 10000px;  /* 最大幅を設定（必要に応じて調整） */
+            margin: 0 auto;
+        }
+        .tier-row .dropzone.dragover {
+            background-color: #555;
+        }
+        #character-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background-color: #333;
+            padding: 0px;
+            margin-right: 0;
+        }
+        .character {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            cursor: grab;
+            background-color: #fff;
+        }
+        .character img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+        .character.dragging {
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <h1><p style="color: white;">Artist</p></h1>
+    <div class="tier-list">
+        <div class="tier-row">
+            <div class="label" style="background-color: #ff5c5c;">S</div>
+            <div class="dropzone" id="tier-splus"></div>
+        </div>
+        <div class="tier-row">
+            <div class="label" style="background-color: #ffa07a;">A</div>
+            <div class="dropzone" id="tier-s"></div>
+        </div>
+        <div class="tier-row">
+            <div class="label" style="background-color: #f0e68c;">B</div>
+            <div class="dropzone" id="tier-a"></div>
+        </div>
+        <div class="tier-row">
+            <div class="label" style="background-color: #fafad2;">C</div>
+            <div class="dropzone" id="tier-b"></div>
+        </div>
+        <div class="tier-row">
+            <div class="label" style="background-color: gray;">D</div>
+            <div class="dropzone" id="tier-b"></div>
+        </div>
+        <div class="tier-row">
+            <div class="label" style="background-color: #98fb98;">who?</div>
+            <div class="dropzone" id="tier-c"></div>
+        </div>
+    </div>
+
+    <div id="character-container">
+        <!-- Character icons will be inserted here -->
+    </div>
+
+    <script>
+        const characters = [
+            'https://assets.st-note.com/production/uploads/images/129190446/rectangle_large_type_2_34dc6ad49ad09b64fc16526d7bd746e6.png?fit=bounds&quality=85&width=1280',
+            'https://cdfront.tower.jp/~/media/Images/Article/News/2013/Inter/A/AEROSMITH/AEROSMITH_2013ツアー_A.jpg?la=ja-JP',
+            'https://www.udiscovermusic.jp/wp-content/uploads/2018/03/guns-n-roses.jpg',
+            'https://amassing2.sakura.ne.jp/image/jacket/300/2016b/61590.jpg',
+            'https://i.pinimg.com/236x/c2/84/22/c284221ee8b8112c4d7b9c6dbe4d8511.jpg',
+            'https://i.scdn.co/image/143c01f407ed64a4b3bcbc92d24c05ef80981251',
+            'https://renote.net/files/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6ODU0NDIxOSwicHVyIjoiYmxvYl9pZCJ9fQ==--bd30c47e1939ee1fb86a8d8288104c4ad7197e52/03-metallica-press-2018-cr-Ross-Halfin-b-billboard-1548-1589834861.jpg',
+            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsFxSzv2eQwNT_1SxGjYaoqVWTiqC5uwhwsXMe2U_ydidEAfU92uLzWqUQbYJ7GCsIusk&usqp=CAU',
+            'https://c4.wallpaperflare.com/wallpaper/954/226/401/band-music-red-hot-chili-peppers-wallpaper-preview.jpg',
+            'https://www.laoistoday.ie/wp-content/uploads/2018/03/u2.jpg',
+            'https://www.sonymusic.co.jp/img/common/artist_image/71000000/71000111/images/202011131131570.jpg',
+            'https://miro.medium.com/v2/resize:fit:820/1*4fSB8Ob_rZltZmtbYDH15Q.jpeg',
+            'https://wmg.jp/artists/5976/images/adagdgag.jpg',
+            'https://stat.ameba.jp/user_images/20200810/14/sae-tun/0d/8e/j/o0665069714801929020.jpg',
+            'https://bezzy.jp/cms/wp-content/uploads/2024/01/oasis.jpeg',
+            'https://stat.ameba.jp/user_images/20200825/09/pomeranianmomo/76/47/j/o1080124314809398566.jpg',
+            'https://www.musicair.co.jp/wp-content/uploads/michael_pop_profile.jpg',
+            'https://www.musicair.co.jp/wp-content/uploads/van_halen_rock_legends_2.jpg',
+            'https://mikiki.ismcdn.jp/mwimgs/f/5/-/img_f5e12cc65b5e5f02d755e8ba7cf69c56256753.jpg',
+            'https://block.fm/_next/image?url=https%3A%2F%2Fimg.block.fm%2Fwp-content%2Fuploads%2F2021%2F10%2F2644559a-b550-4997-abef-bd85f61bed5e.jpg&w=3840&q=75',
+            'https://i.scdn.co/image/ab676161000051749555a0b3231117c8cde1fca7',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Eric_Clapton_2.jpg/1200px-Eric_Clapton_2.jpg',
+            'https://www.jvcmusic.co.jp/img/artists/A021853.jpg?_c=650fa9040710b9d707b4e25c8d839656',
+            'https://blog.bondinc.co.jp/wp-content/uploads/2016/02/b04ce6f69c5a97e94c53b6b66893056e.jpg',
+            'https://www.universal-music.co.jp/sheryl-crow/wp-content/uploads/sites/299/2019/04/bio1904.jpg',
+            'https://eiga.k-img.com/images/person/84668/b8af6a0aa3e2c8d3/640.jpg?1544688242',
+            'https://pyxis.nymag.com/v1/imgs/b8a/c5d/a82975ff5d2b77a3a39154d604fd18a526-05-rem.rsocial.w1200.jpg',
+            'https://cdn-ak.f.st-hatena.com/images/fotolife/i/idwcufds/20170404/20170404183439.jpg',
+            'https://stat.ameba.jp/user_images/20170421/00/little-big-mans/e4/17/j/o0840083513918622647.jpg',
+            'https://ecostorecom.jp/wp-content/uploads/2023/01/2021-12-17_19h11_48-1.png',
+            'https://media.vogue.co.jp/photos/5f7305596bfb3b1763487cb1/master/w_1600%2Cc_limit/GettyImages-1199732776-1400x1800.jpg',
+            'https://www.billboard.com/wp-content/uploads/media/third-eye-blind-1997-billboard-embed.jpg?w=1024',
+            'https://block.fm/_next/image?url=https%3A%2F%2Fimg.block.fm%2Fwp-content%2Fuploads%2F2021%2F10%2F9a1922cd-d43b-42be-990f-85b77d17a807.jpg&w=3840&q=75',
+            'https://burrn.online/global-image/page/51567-ogp-20230915141707.jpg',
+            'https://eiga.k-img.com/images/person/85731/9f9e18072c692d51/640.jpg?1577419191',
+            'https://stat.ameba.jp/user_images/20230122/23/yffcyeshead/30/56/j/o1029069015233326088.jpg',
+            'https://www.110107.com/files/6/freepage/bangles_JSC/img/bangles-img.jpg',
+            'https://kuristal.com/wp-content/uploads/2023/11/b17ea1146772faf4c69a4be638f01f5e.jpeg',
+            'https://store.wmg.jp/cdn/shop/products/WPCR-17078.jpg?v=1631282806',
+            'https://wmg.jp/artists/6425/images/artist-img-format_BrunoMars_sml_2024.jpg',
+            'https://wmg.jp/packages/4905/images/wpcr000013123_LLL.jpg',
+            'https://7e99857412a2b56b24c8876555baa995.cdnext.stream.ne.jp/scale/news/00000000/115/800x_image.jpg',
+            'https://img.barks.jp/image/review/1000157428/001.jpg',
+            'https://tower.jp/images/47/26347.jpg',
+            'https://spice.eplus.jp/images/x8oJMWb8Wze6j1fruBrIGmvOysIhdQvZ8TXBsCazTVjeH7o8uG0WWLZFmlZQrmD8',
+            'https://img.block.fm/wp-content/uploads/2021/10/52816e5b-0fcf-48bd-8bd3-ee8c23f42f80.jpg',
+            'https://www.messika.com/media/opti_image/webp/ultranoir/messikablog/celebrity/image/p/o/portrait-1-beyonc_-concert-priv_-duba__6.webp',
+            'https://www.udiscovermusic.jp/wp-content/uploads/2019/04/GH008-web-optimised-1000.jpg',
+            'https://www.sonymusic.co.jp/adm_image/common/artist_image/41204000/41204280/artist_photo/45624.jpg',
+            'https://image.pia.jp/images/201805/201805250049_ex.jpg',
+            'https://youngguitar.jp/wp/wp-content/uploads/2024/08/motley-crue-2024-ec-1024x576.jpg',
+            'https://content.bookoff.co.jp/goodsimages/LL/001745/0017456505LL.jpg',
+            'https://www.t-steps.jp/wp/wp-content/uploads/2023/04/IMG_7930-1.jpg',
+            'https://i.scdn.co/image/ab6761610000517435c3eff5d73f7e20ba3c9a2e',
+            'https://www.billboard-japan.com/scale/news/00000083/83666/800x_image.jpg',
+            'https://www.arban-mag.com/wp-content/uploads/2018/05/94fa4aa2d1370e556ec4ca4828e6d341.jpg',
+            'data:image/jpeg;base64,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',
+            'https://media.gettyimages.com/id/84998819/ja/ストックフォト/unspecified-photo-of-glenn-frey-and-joe-walsh-and-don-henley-and-don-felder-and-eagles-and.jpg?s=612x612&w=gi&k=20&c=OUHsy0BRI3AWIwTLkDMnid6uliCxem3HXFOXecvWCEc=',
+            'https://hominis.media/2019/02/images/6b955172d5049b536ef12ff91fc89f3f.jpg',
+            'data:image/jpeg;base64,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',
+            'https://i.scdn.co/image/ab67616d00001e02f8e2e55f4177ccacf2d1aa73',
+            'https://newsatcl-pctr.c.yimg.jp/t/iwiz-yn/rpr/yamazakitomoyuki/00366909/title-1695026411218.jpeg?exp=10800',
+            'https://www.sonymusic.co.jp/img/common/artist_image/12191000/12191606/images/57155173_2437696359791945_579149895751958528_o.jpg',
+            'https://www.worldreggaenews.com/article_img/3011/bob.jpg',
+            
+        ];
+
+        const characterContainer = document.getElementById('character-container');
+        const dropzones = document.querySelectorAll('.dropzone');
+
+        characters.forEach((src, index) => {
+            const characterDiv = document.createElement('div');
+            characterDiv.classList.add('character');
+            characterDiv.setAttribute('draggable', 'true');
+            characterDiv.innerHTML = `<img src="${src}" alt="Character ${index + 1}">`;
+            characterContainer.appendChild(characterDiv);
+
+            characterDiv.addEventListener('dragstart', (e) => {
+                characterDiv.classList.add('dragging');
+                e.dataTransfer.setData('text/plain', src);
+                setTimeout(() => {
+                    characterDiv.style.opacity = '0.5';
+                }, 0);
+            });
+
+            characterDiv.addEventListener('dragend', () => {
+                characterDiv.style.opacity = '1';
+                characterDiv.classList.remove('dragging');
+            });
+        });
+
+        [...dropzones, characterContainer].forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const dragging = document.querySelector('.dragging');
+                const afterElement = getDragAfterElement(zone, e.clientX, e.clientY);
+                if (afterElement == null) {
+                    zone.appendChild(dragging);
+                } else {
+                    zone.insertBefore(dragging, afterElement);
+                }
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const dragging = document.querySelector('.dragging');
+                dragging.style.opacity = '1';
+                dragging.classList.remove('dragging');
+            });
+        });
+
+        function getDragAfterElement(zone, x, y) {
+            const draggableElements = [...zone.querySelectorAll('.character:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offsetX = x - box.left - box.width / 2;
+                const offsetY = y - box.top - box.height / 2;
+
+                // 同じ行かどうかを判断
+                const isSameRow = Math.abs(offsetY) < box.height / 2;
+
+                if (isSameRow && offsetX < 0 && Math.abs(offsetX) < Math.abs(closest.offsetX)) {
+                    return { offsetX, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offsetX: Number.POSITIVE_INFINITY }).element;
+        }
+    </script>
+</body>
+</html>
